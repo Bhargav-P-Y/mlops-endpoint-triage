@@ -1,0 +1,9 @@
+name: mlops-endpoint-triage
+version: 1.0.0
+description: "A real-world MLOps environment simulating dependency, config, and tensor debugging for broken model deployments."
+environment:
+  module: server.env
+  class: MLOpsEnvironment
+client:
+  module: client
+  class: MLOpsEnvClient
