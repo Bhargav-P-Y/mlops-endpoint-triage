@@ -3,6 +3,7 @@ from models import MLOpsAction
 from server.env import MLOpsEnvironment
 import asyncio
 import uvicorn
+import traceback
 
 # Initialize the core app and our global environment state
 app = FastAPI(title="MLOps Triage Environment")
@@ -43,6 +44,14 @@ async def trigger_baseline():
         return {"status": "success", "scores": results}
     except ImportError:
         return {"status": "pending", "message": "inference.py not yet implemented (Phase 5)."}
+    except Exception as e:
+        # SURGICAL FIX: Capture the exact API crash and show it in the browser
+        return {
+            "status": "error", 
+            "error_type": type(e).__name__,
+            "message": str(e),
+            "traceback": traceback.format_exc()
+        }
 
 # --- OPENENV VALIDATOR REQUIREMENT ---
 def main():

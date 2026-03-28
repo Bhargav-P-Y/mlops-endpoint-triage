@@ -49,9 +49,6 @@ Tasks feature a programmatic, deterministic artifact grader that parses the fina
 ### 1. Environment Variables
 Before running the inference script, ensure the following API credentials are set in your environment:
 ```bash
-export API_BASE_URL="https://api.openai.com/v1"
-export MODEL_NAME="gpt-4o-mini"
+export API_BASE_URL="https://router.huggingface.co/v1"
+export MODEL_NAME="Qwen/Qwen2.5-7B-Instruct"
 export HF_TOKEN="your-api-key-here"
-
-
-

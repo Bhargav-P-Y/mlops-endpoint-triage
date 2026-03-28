@@ -1,0 +1,5 @@
+{
+  "model_type": "llama",
+  "vocal_size": 32000,
+  "hidden_size": 4096
+}
