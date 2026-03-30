@@ -9,9 +9,13 @@ import traceback
 app = FastAPI(title="MLOps Triage Environment")
 global_env = MLOpsEnvironment()
 
-# --- 1. MANDATORY OPENENV SPEC ENDPOINTS ---
+# --- 1. MANDATORY OPENENV SPEC ENDPOINTS (PROXY-PROOFED) ---
+# Multiple decorators ensure the HF Dashboard can reach these endpoints 
+# regardless of how its internal proxy formats the URL path.
 
 @app.post("/reset")
+@app.post("/spaces/Bhargav-P-Y/mlops-endpoint-triage/reset")
+@app.post("/api/reset")
 async def api_reset(request: Request):
     """OpenEnv standard reset endpoint. Initializes a task."""
     # Handle empty or JSON payloads gracefully
@@ -22,6 +26,8 @@ async def api_reset(request: Request):
     return obs
 
 @app.post("/step")
+@app.post("/spaces/Bhargav-P-Y/mlops-endpoint-triage/step")
+@app.post("/api/step")
 def api_step(action: MLOpsAction):
     """OpenEnv standard step endpoint. Takes an action, returns trajectory."""
     obs, reward, done, info = global_env.step(action)
@@ -33,6 +39,8 @@ def api_step(action: MLOpsAction):
     }
 
 @app.get("/state")
+@app.get("/spaces/Bhargav-P-Y/mlops-endpoint-triage/state")
+@app.get("/api/state")
 def api_state():
     """OpenEnv standard state endpoint. Returns current score and status."""
     return global_env.state()
@@ -40,6 +48,7 @@ def api_state():
 # --- 2. COMPETITION DIAGNOSTIC ENDPOINTS ---
 
 @app.get("/")
+@app.get("/spaces/Bhargav-P-Y/mlops-endpoint-triage")
 def ping_root():
     """Phase 1 Automated Ping Test Gatekeeper."""
     return {"status": "200 OK", "environment": "mlops-endpoint-triage"}
