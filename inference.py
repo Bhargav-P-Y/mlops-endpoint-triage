@@ -8,11 +8,12 @@ from openai import OpenAI
 from models import MLOpsAction
 from server.env import MLOpsEnvironment
 
-# --- MANDATORY VARIABLES ---
-API_KEY = os.getenv("HF_TOKEN") or os.getenv("OPENAI_API_KEY")
+# --- STRICT CHECKLIST COMPLIANCE VARIABLES ---
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
 MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
-LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME", "mlops-endpoint-triage")
+HF_TOKEN = os.getenv("HF_TOKEN")
+LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME")
+
 TASK_NAME = "mlops_triage"
 BENCHMARK = "mlops_endpoint_triage"
 
@@ -23,10 +24,8 @@ def log_start(task: str, env: str, model: str) -> None:
     print(f"[START] task={task} env={env} model={model}", flush=True)
 
 def log_step(step: int, action: str, reward: float, done: bool, error: Optional[str]) -> None:
-    # Ensure no newlines exist in the error string to strictly adhere to single-line logs
     error_val = error.replace("\n", " ").replace("\r", "") if error else "null"
     done_val = str(done).lower()
-    # Ensure no spaces in the action string format for parser safety
     action_clean = action.replace(" ", "_") 
     print(f"[STEP] step={step} action={action_clean} reward={reward:.2f} done={done_val} error={error_val}", flush=True)
 
@@ -38,7 +37,7 @@ async def run_eval_loop(env=None):
     if env is None:
         env = MLOpsEnvironment()
 
-    client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
+    client = OpenAI(base_url=API_BASE_URL, api_key=HF_TOKEN)
     action_schema = json.dumps(MLOpsAction.model_json_schema(), indent=2)
 
     results = {}
@@ -58,7 +57,7 @@ async def run_eval_loop(env=None):
         step_count = 0
         done = False
         success = False
-        final_score = 0.0 # Initialize safe fallback
+        final_score = 0.0 
 
         try:
             while not done and step_count < MAX_STEPS:
@@ -84,7 +83,6 @@ async def run_eval_loop(env=None):
 
                     obs, raw_reward, done, info = env.step(action)
 
-                    # Robust Reward Extraction: Handle Pydantic objects, dicts, or raw floats
                     if hasattr(raw_reward, 'value'):
                         extracted_reward = float(raw_reward.value)
                     elif isinstance(raw_reward, dict):
@@ -92,7 +90,6 @@ async def run_eval_loop(env=None):
                     else:
                         extracted_reward = float(raw_reward)
 
-                    # Record action for agent's context memory
                     messages.append({"role": "assistant", "content": raw_action})
 
                     error_msg = None if obs.last_command_status == "Success" else obs.terminal_output
@@ -105,7 +102,6 @@ async def run_eval_loop(env=None):
                     action_str = "invalid_action()"
 
                 rewards.append(extracted_reward)
-
                 log_step(step=step_count, action=action_str, reward=rewards[-1], done=done, error=error_msg)
 
             final_score = env.state().current_score
