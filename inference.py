@@ -11,7 +11,7 @@ from server.env import MLOpsEnvironment
 # --- MANDATORY VARIABLES ---
 API_KEY = os.getenv("HF_TOKEN") or os.getenv("OPENAI_API_KEY")
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
-MODEL_NAME = os.getenv("MODEL_NAME", "meta-llama/Meta-Llama-3.1-70B-Instruct")
+MODEL_NAME = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
 LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME", "mlops-endpoint-triage")
 TASK_NAME = "mlops_triage"
 BENCHMARK = "mlops_endpoint_triage"
@@ -58,6 +58,7 @@ async def run_eval_loop(env=None):
         step_count = 0
         done = False
         success = False
+        final_score = 0.0 # Initialize safe fallback
 
         try:
             while not done and step_count < MAX_STEPS:
@@ -81,7 +82,15 @@ async def run_eval_loop(env=None):
                     action_dict = json.loads(raw_action)
                     action = MLOpsAction(**action_dict)
 
-                    obs, reward, done, info = env.step(action)
+                    obs, raw_reward, done, info = env.step(action)
+
+                    # Robust Reward Extraction: Handle Pydantic objects, dicts, or raw floats
+                    if hasattr(raw_reward, 'value'):
+                        extracted_reward = float(raw_reward.value)
+                    elif isinstance(raw_reward, dict):
+                        extracted_reward = float(raw_reward.get("value", 0.0))
+                    else:
+                        extracted_reward = float(raw_reward)
 
                     # Record action for agent's context memory
                     messages.append({"role": "assistant", "content": raw_action})
@@ -90,12 +99,12 @@ async def run_eval_loop(env=None):
                     action_str = f"{action.command}('{action.filepath}')"
 
                 except Exception as e:
-                    reward = -0.1
+                    extracted_reward = -0.1
                     done = False
                     error_msg = f"Parsing failed: {str(e)}"
                     action_str = "invalid_action()"
 
-                rewards.append(float(reward) if not isinstance(reward, dict) else reward.get("value", 0.0))
+                rewards.append(extracted_reward)
 
                 log_step(step=step_count, action=action_str, reward=rewards[-1], done=done, error=error_msg)
 

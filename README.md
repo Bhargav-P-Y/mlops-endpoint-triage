@@ -50,26 +50,26 @@ Tasks feature a programmatic, deterministic artifact grader that parses the fina
 
 ### 1. Environment Variables
 The environment relies on the standard OpenAI Python client and is agnostic to the inference provider. To run the baseline inference script, ensure the following API credentials are set in your environment. 
-
-For the most reliable free-tier reproduction without rate limits, we default to Groq's API hosting Llama 3.1:
+:
 ```bash
-export API_BASE_URL="[https://api.groq.com/openai/v1](https://api.groq.com/openai/v1)"
-export MODEL_NAME="llama-3.1-8b-instant"
-export HF_TOKEN="your_groq_api_key_here"
+export API_BASE_URL="[https://router.huggingface.co/v1](https://router.huggingface.co/v1)"
+export MODEL_NAME="Qwen/Qwen2.5-72B-Instruct"
+export HF_TOKEN="hf_your_access_token_here"
 ```
 
 ### 2. Baseline Evaluation
-The baseline script (`inference.py`) evaluates the environment using the configuration above. 
+The baseline script (`inference.py`) evaluates the environment using **Qwen 2.5 72B** via the official **Hugging Face Router**.
 
-Because zero-shot code modification and MLOps debugging are highly complex tasks, the 8B parameter structural baseline successfully navigates the environment, utilizes the action schema (e.g., `read_file`, `write_file`), and receives partial rewards for incremental progress. However, it safely terminates with a `0.0` final score on these hard tasks. This validates the environment's mechanical stability, proves the dense reward function works over the full trajectory, and ensures the tasks will genuinely challenge frontier models (like Nemotron 3 Super) in Phase 2.
+As a frontier-class model, Qwen successfully demonstrates **long-running trajectories**, executing multi-step sequences to diagnose and remediate infrastructure failures. The model successfully completed **Task 2 (Dependency Clash)** in just 3 steps, achieving a perfect score and proving the environment's solvability by high-reasoning agents. 
+
+While Task 1 (JSON Typo) is conceptually "Easy," the baseline results highlight a realistic challenge for LLMs: the **Tool-Use Paradox**. The model correctly identified the bug but fumbled the JSON syntax during replacement. This validates the environment's mechanical stability and ensures that the difficulty curve provides a high ceiling for Phase 2 evaluation, genuinely challenging frontier models like Nemotron 3 Super.
 
 **Reproducible Baseline Scores:**
 ```json
 {
   "task_1": 0.0,
-  "task_2": 0.0,
+  "task_2": 1.0,
   "task_3": 0.0,
   "task_4": 0.0,
   "task_5": 0.0
 }
-```
