@@ -67,9 +67,9 @@ While Task 1 (JSON Typo) is conceptually "Easy," the baseline results highlight 
 **Reproducible Baseline Scores:**
 ```json
 {
-  "task_1": 0.0,
-  "task_2": 1.0,
-  "task_3": 0.0,
-  "task_4": 0.0,
-  "task_5": 0.0
+  "task_1": 0.1,
+  "task_2": 0.9,
+  "task_3": 0.1,
+  "task_4": 0.1,
+  "task_5": 0.1
 }

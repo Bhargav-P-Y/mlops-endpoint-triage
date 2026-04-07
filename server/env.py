@@ -95,37 +95,36 @@ class MLOpsEnvironment:
 
     def _grade_artifact(self) -> float:
         """Deterministic Grader: Evaluates the physical files to produce a 0.0 to 1.0 score."""
+
         try:
             task_id = self._state.task_id
             if task_id == 1:
                 with open(os.path.join(self.current_workspace, "config.json")) as f:
                     data = json.load(f)
-                return 1.0 if "vocab_size" in data and "vocal_size" not in data else 0.0
+                return 0.9 if "vocab_size" in data and "vocal_size" not in data else 0.1
 
             elif task_id == 2:
                 with open(os.path.join(self.current_workspace, "requirements.txt")) as f:
                     reqs = f.read()
-                return 1.0 if "transformers==4.0.0" not in reqs else 0.0
+                return 0.9 if "transformers==4.0.0" not in reqs else 0.1
 
             elif task_id == 3:
                 with open(os.path.join(self.current_workspace, "model_loader.py")) as f:
                     code = f.read()
-                return 1.0 if "cuda" not in code else 0.0
+                return 0.9 if "cuda" not in code else 0.1
 
             elif task_id == 4:
                 with open(os.path.join(self.current_workspace, "model.safetensors.index.json")) as f:
                     data = json.load(f)
-                return 1.0 if "attention.q_proj" in data.get("weight_map", {}) else 0.0
+                return 0.9 if "attention.q_proj" in data.get("weight_map", {}) else 0.1
 
             elif task_id == 5:
                 with open(os.path.join(self.current_workspace, "tokenizer_config.json")) as f:
                     data = json.load(f)
-                return 1.0 if "chat_template" in data else 0.0
+                return 0.9 if "chat_template" in data else 0.1
 
         except Exception:
-            # If the JSON is completely broken by a bad regex replace, score is 0
-            return 0.0
-        return 0.0
+            return 0.1 # Return 0.1 on file parsing failure as well
 
     def step(self, action: MLOpsAction) -> Tuple[MLOpsObservation, MLOpsReward, bool, Dict[str, Any]]:
         terminal_out, status, is_terminal_action = self._execute_action(action)
